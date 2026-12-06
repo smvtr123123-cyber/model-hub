@@ -1,0 +1,18 @@
+title: Ko-Router-0.6B
+tagline: 질문을 보고 코딩·세무·상식 중 알맞은 전문 모델로 보내는 초소형 라우터
+category: agent
+status: planned
+order: 6
+base_model: Qwen/Qwen3-0.6B
+params: 0.6B
+quant: Q8_0
+min_vram_gb: 1
+license: Apache-2.0
+tags: [router, classification, multi-model]
+abstract: >-
+  작은 전문 모델 여러 개를 하나의 서비스처럼 쓰게 만드는 연결 고리입니다. 질문을 분야별로 분류하는 작업만 학습해
+  0.6B로도 높은 정확도를 노립니다. 에이전트가 "어떤 모델을 부를지" 결정하는 구조를 직접 구현해 봅니다.
+roles: [AI 에이전트 엔지니어, ML 엔지니어]
+eval:
+  - { benchmark: "분야 분류 정확도" }
+  - { benchmark: "라우팅 지연 시간 ms" }

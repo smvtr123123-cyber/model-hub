@@ -1,0 +1,30 @@
+---
+// 바로장착 + 원본보기(+ 데이터셋) 버튼 묶음. 카드와 상세 페이지에서 같이 쓴다.
+const { model, size = 'sm' } = Astro.props;
+const d = model.data;
+const ready = d.status === 'released' && !!d.ollama;
+const cls = size === 'sm' ? 'btn-sm' : '';
+const dsUrl = d.dataset?.file ? `https://huggingface.co/datasets/${d.dataset.repo}/resolve/main/${d.dataset.file}` : null;
+---
+<div class="dock" data-pull={d.ollama}>
+  <div class="dock-row">
+    <button class={`btn btn-primary dock-btn ${cls}`} disabled={!ready} title={ready ? `ollama pull ${d.ollama}` : '아직 공개 전입니다'}>
+      {ready ? '바로장착' : d.status === 'training' ? '학습 중' : '공개 예정'} <span aria-hidden="true">↓</span>
+    </button>
+    {d.huggingface && (
+      <a class={`btn btn-line ${cls}`} href={`https://huggingface.co/${d.huggingface}`} target="_blank" rel="noopener">원본보기 ↗</a>
+    )}
+    {size !== 'sm' && dsUrl && d.status === 'released' && (
+      <button class={`btn btn-line ${cls}`} data-download={dsUrl}>데이터셋 받기 ↓</button>
+    )}
+    {size !== 'sm' && d.dataset && d.status === 'released' && (
+      <a class={`btn btn-ghost ${cls}`} href={`https://huggingface.co/datasets/${d.dataset.repo}`} target="_blank" rel="noopener">데이터셋 원본 ↗</a>
+    )}
+  </div>
+  <div class="dock-progress" hidden>
+    <div class="dock-bar"><i></i></div>
+    <div class="dock-meta"><span class="st">연결 중</span><span class="pct">0%</span></div>
+    <button class="dock-cancel" type="button">취소</button>
+  </div>
+  <div class="dock-msg" hidden></div>
+</div>

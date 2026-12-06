@@ -1,0 +1,133 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ModelCard from '../components/ModelCard.astro';
+import { CATEGORIES, SITE } from '../data/site';
+
+const models = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
+const cats = [...new Set(models.map((m) => m.data.category))];
+const heroLabels = ['ROUTER', 'CODE', 'TAX', 'GENERAL', 'PUBLIC', 'LAB'];
+const released = models.filter((m) => m.data.status === 'released').length;
+---
+<Base>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span>Small domain models for your own PC.</div>
+        <h1>
+          <span>Small models.</span>
+          <span class="lime">Docked</span>
+          <span class="lime">locally.</span>
+        </h1>
+        <p class="lead">
+          코딩, 세무·회계, 일반상식처럼 한 분야만 잘하는 한국어 소형 모델.<br />
+          버튼 한 번으로 내 PC의 Ollama에 바로 장착합니다.
+        </p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#models">모델 둘러보기 <span>↓</span></a>
+          <a class="btn btn-ghost" href="#dock">바로장착은 어떻게? ↗</a>
+        </div>
+      </div>
+      <div class="hero-canvas-box">
+        <div class="hero-caption eyebrow">
+          {SITE.name} / DOMAIN CONNECTION
+          <small>작은 전문 모델들, 하나의 허브로 연결.</small>
+        </div>
+        <canvas id="hero3d" aria-label="도메인 모델 연결 3D 그림"></canvas>
+        <div class="hero-legend">
+          <span><b>SMALL</b></span><span><b>SPECIALIZED</b></span><span>LOCAL</span>
+          <span style="letter-spacing:0;text-transform:none">3D · 드래그하여 회전</span>
+        </div>
+        <div class="hero-ctrl">
+          <button id="hero-reset" title="시점 초기화">↺</button>
+          <button id="hero-pause" title="일시정지">❚❚</button>
+        </div>
+      </div>
+    </section>
+    <div class="strip"><span>TRAIN. EVALUATE. DOCK.</span><span>{models.length} MODELS · {released} RELEASED</span><span>QWEN3 · GGUF · OLLAMA</span></div>
+  </div>
+
+  <section class="block" id="models">
+    <div class="wrap">
+      <div class="eyebrow"><span class="dot"></span>Models</div>
+      <h2>필요한 분야만,<br /><span class="lime">가볍게.</span></h2>
+      <p class="sub">모든 모델은 8GB GPU(GTX 1070급)에서 돌아가는 크기로 만듭니다. 공개 전 모델은 학습 과정과 평가 계획을 상세 페이지에서 볼 수 있습니다.</p>
+      <div class="filters" id="filters">
+        <button class="on" data-f="all">전체</button>
+        {cats.map((c) => <button data-f={c}>{CATEGORIES[c].label}</button>)}
+      </div>
+      <div class="grid">
+        {models.map((m) => <ModelCard model={m} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="dock">
+    <div class="wrap">
+      <div class="eyebrow"><span class="dot"></span>How docking works</div>
+      <h2>바로장착은<br /><span class="lime">이렇게 동작합니다.</span></h2>
+      <p class="sub">
+        이 사이트는 모델 파일을 직접 갖고 있지 않습니다. 버튼을 누르면 브라우저가 <b>내 PC의 Ollama</b>에게 "이 모델을 받아라"라고 요청하고,
+        Ollama가 Hugging Face / Ollama 레지스트리에서 직접 내려받습니다. 진행률은 Ollama가 실시간으로 알려줍니다.
+      </p>
+      <div class="steps">
+        <div>
+          <b>STEP 01</b>
+          <h4>Ollama 설치·실행</h4>
+          <p><a class="lime" href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>에서 설치하면 백그라운드에서 자동으로 실행됩니다. 우측 상단 표시가 <span class="lime">연결됨</span>으로 바뀌면 준비 완료.</p>
+        </div>
+        <div>
+          <b>STEP 02</b>
+          <h4>이 사이트 허용 (최초 1회)</h4>
+          <p>보안상 Ollama는 허락한 사이트의 요청만 받습니다. 아래 명령을 실행한 뒤 Ollama를 재시작하세요. 크롬이 "로컬 네트워크 접근"을 물으면 허용합니다.</p>
+        </div>
+        <div>
+          <b>STEP 03</b>
+          <h4>바로장착 → 실행</h4>
+          <p>다운로드가 끝나면 <code>ollama run 모델이름</code>, 또는 Open WebUI·LM Studio 같은 도구에서 바로 선택해 쓸 수 있습니다.</p>
+        </div>
+      </div>
+      <div style="margin-top:40px; max-width:860px">
+        <div class="eyebrow" style="margin-bottom:10px">Windows (PowerShell)</div>
+        <pre class="cmd"><button class="copy" data-copy={`[Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS", "${Astro.site?.origin}", "User")`}>복사</button>[Environment]::SetEnvironmentVariable("OLLAMA_ORIGINS", "{Astro.site?.origin}", "User")</pre>
+        <div class="eyebrow" style="margin:20px 0 10px">macOS</div>
+        <pre class="cmd"><button class="copy" data-copy={`launchctl setenv OLLAMA_ORIGINS "${Astro.site?.origin}"`}>복사</button>launchctl setenv OLLAMA_ORIGINS "{Astro.site?.origin}"</pre>
+        <div class="eyebrow" style="margin:20px 0 10px">버튼 없이 직접 받기 (Hugging Face GGUF)</div>
+        <pre class="cmd"><button class="copy" data-copy="ollama pull hf.co/<user>/<repo>:Q4_K_M">복사</button>ollama pull hf.co/&lt;user&gt;/&lt;repo&gt;:Q4_K_M</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="roadmap">
+    <div class="wrap">
+      <div class="eyebrow"><span class="dot"></span>Roadmap</div>
+      <h2>한 모델씩,<br /><span class="lime">기록하며 공개합니다.</span></h2>
+      <div class="steps">
+        <div><b>PHASE 01</b><h4>체험 모델</h4><p>공공기관 규정 RAG + 첫 LoRA. 학습 → 평가 → GGUF → 공개 파이프라인을 처음부터 끝까지 한 번 완주.</p></div>
+        <div><b>PHASE 02</b><h4>세무·회계 / 코딩</h4><p>법령 기반 세무 QA, 전자정부 프레임워크·SQL 중심 코딩. 도메인 모델 + RAG 팩으로 공개.</p></div>
+        <div><b>PHASE 03</b><h4>라우터로 연결</h4><p>질문을 보고 알맞은 전문 모델로 보내는 초소형 라우터. 작은 모델들을 하나의 시스템처럼 사용.</p></div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { mountHero } from '../scripts/hero3d';
+  const canvas = document.getElementById('hero3d') as HTMLCanvasElement;
+  const hero = mountHero(canvas, ['ROUTER', 'CODE', 'TAX', 'GENERAL', 'PUBLIC', 'LAB']);
+  document.getElementById('hero-reset')!.onclick = () => hero.reset();
+  const pause = document.getElementById('hero-pause')!;
+  pause.onclick = () => (pause.textContent = hero.toggle() ? '❚❚' : '▶');
+
+  // 카테고리 필터
+  const filters = document.getElementById('filters')!;
+  filters.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('button');
+    if (!b) return;
+    filters.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    const f = b.dataset.f;
+    document.querySelectorAll<HTMLElement>('.card').forEach((c) => {
+      c.style.display = f === 'all' || c.dataset.cat === f ? '' : 'none';
+    });
+  });
+</script>

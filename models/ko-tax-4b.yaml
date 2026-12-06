@@ -1,0 +1,19 @@
+title: Ko-Tax-4B
+tagline: 부가세·종합소득세·연말정산 질문에 법 조항 근거로 답하는 세무·회계 모델
+category: tax
+status: planned
+order: 2
+base_model: Qwen/Qwen3-4B-Instruct-2507
+params: 4B
+quant: Q4_K_M
+min_vram_gb: 4
+license: Apache-2.0
+tags: [세법, 회계, 연말정산, rag-pack]
+abstract: >-
+  저작권 보호 대상이 아닌 법령(소득세법·부가가치세법 등)과 국세청 공개 자료로 질문-답변 데이터를 만들고,
+  매년 바뀌는 세율·공제 한도는 모델에 외우게 하지 않고 함께 배포하는 RAG 팩이 담당합니다.
+roles: [ML 엔지니어, AI 엔지니어]
+eval:
+  - { benchmark: "세무 골든셋 정답률" }
+  - { benchmark: "KMMLU 회계·세무" }
+disclaimer: 세무 자문이 아닙니다. 신고·납부 전에는 반드시 국세청 안내 또는 세무 전문가를 확인하세요.

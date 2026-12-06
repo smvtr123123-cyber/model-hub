@@ -1,0 +1,18 @@
+title: Ko-Gongmun-1.7B
+tagline: 메모를 공문서·보고서·보도자료 문체로 바꿔 주는 공공·행정 문서 모델
+category: public
+status: planned
+order: 5
+base_model: Qwen/Qwen3-1.7B
+params: 1.7B
+quant: Q4_K_M
+min_vram_gb: 2
+license: Apache-2.0
+tags: [공문서, 보도자료, 문체변환]
+abstract: >-
+  지식이 아니라 "형식"을 배우는 작업이라 파인튜닝 효과가 가장 잘 보이는 분야입니다. 정부 보도자료(공공누리 1유형)를
+  정답 문체로 삼아 "개조식 메모 → 공문" 변환 데이터를 만듭니다. 1.7B로도 충분해 노트북 CPU에서도 돌아갑니다.
+roles: [ML 엔지니어]
+eval:
+  - { benchmark: "문체 일치도 (LLM 심사)" }
+  - { benchmark: "사실 보존율" }

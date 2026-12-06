@@ -1,0 +1,18 @@
+title: Ko-General-4B
+tagline: 한국사·지리·문화·생활 상식을 한국 맥락으로 답하는 일반상식 모델
+category: general
+status: planned
+order: 4
+base_model: Qwen/Qwen3-4B-Instruct-2507
+params: 4B
+quant: Q4_K_M
+min_vram_gb: 4
+license: Apache-2.0
+tags: [한국문화, 상식, 한국사]
+abstract: >-
+  해외 모델이 약한 "한국에서만 통하는 상식"(명절, 행정 절차, 지명, 역사)을 보강합니다. 재배포가 허용된
+  공개 데이터(위키백과 CC BY-SA 등)로만 질문-답변을 만들고, 출처 라이선스를 데이터셋 카드에 기록합니다.
+roles: [ML 엔지니어, AI 엔지니어]
+eval:
+  - { benchmark: "KMMLU 한국사" }
+  - { benchmark: "한국 문화 상식 골든셋" }

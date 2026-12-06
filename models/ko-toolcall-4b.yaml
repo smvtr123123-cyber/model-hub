@@ -1,0 +1,18 @@
+title: Ko-ToolCall-4B
+tagline: 한국어 업무 요청을 정확한 함수 호출(JSON)로 바꾸는 에이전트 전용 모델
+category: agent
+status: planned
+order: 7
+base_model: Qwen/Qwen3-4B-Instruct-2507
+params: 4B
+quant: Q4_K_M
+min_vram_gb: 4
+license: Apache-2.0
+tags: [function-calling, mcp, agent]
+abstract: >-
+  "다음 주 부산 출장 일비 계산해줘" 같은 요청을 calc_travel_expense(city, days) 같은 도구 호출로 정확히 바꾸는 것만 잘하는 모델입니다.
+  토이 프로젝트에서 만든 MCP 도구들을 그대로 학습 데이터로 재활용합니다.
+roles: [AI 에이전트 엔지니어, ML 엔지니어]
+eval:
+  - { benchmark: "도구 선택 정확도" }
+  - { benchmark: "인자 JSON 정확도" }

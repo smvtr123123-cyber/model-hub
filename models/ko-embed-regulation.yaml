@@ -1,0 +1,18 @@
+title: Ko-Embed-Regulation
+tagline: 규정·법령 문서 검색 정확도를 높인 bge-m3 기반 한국어 임베딩 모델
+category: embed
+status: planned
+order: 8
+base_model: BAAI/bge-m3
+params: 568M
+quant: F16
+min_vram_gb: 2
+license: MIT
+tags: [embedding, retrieval, rag]
+abstract: >-
+  생성 모델이 아닌 "검색용" 모델입니다. 규정 질문과 정답 조항 쌍으로 미세조정해 RAG의 검색 단계(Hit@3)를 끌어올립니다.
+  Ollama에서 임베딩 모델로 바로 쓸 수 있어 다른 RAG 프로젝트에도 끼워 넣을 수 있습니다.
+roles: [ML 엔지니어, AI 엔지니어]
+eval:
+  - { benchmark: "검색 Hit@3" }
+  - { benchmark: "MRR@10" }

@@ -1,0 +1,94 @@
+---
+// 논문 프로젝트 페이지 형식의 모델 상세 페이지. models/<id>.yaml 마다 하나씩 생성된다.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import DockActions from '../../components/DockActions.astro';
+import { CATEGORIES, STATUS, SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const models = await getCollection('models');
+  return models.map((m) => ({ params: { id: m.id }, props: { model: m } }));
+}
+const { model } = Astro.props;
+const d = model.data;
+const max = Math.max(100, ...d.eval.flatMap((e) => [e.base ?? 0, e.tuned ?? 0]));
+const year = new Date().getFullYear();
+const bibtex = `@misc{${model.id.replace(/-/g, '_')}_${year},
+  title  = {${d.title}},
+  author = {${SITE.name}},
+  year   = {${year}},
+  url    = {${Astro.site?.origin}/models/${model.id}/}
+}`;
+---
+<Base title={`${d.title} · ${SITE.name}`} description={d.tagline}>
+  <article class="paper" data-model-pull={d.ollama ?? ''}>
+    <a class="back" href={`${import.meta.env.BASE_URL}#models`}>← 모델 목록</a>
+    <div style="margin-top:36px" class="eyebrow">
+      <span class="dot"></span>{CATEGORIES[d.category].en} · {CATEGORIES[d.category].label}
+      &nbsp;&nbsp;<span class={`status ${STATUS[d.status].cls}`}>{STATUS[d.status].label}</span>
+    </div>
+    <h1>{d.title}</h1>
+    <p class="tagline">{d.tagline}</p>
+    <div class="meta-row specs">
+      <span>{d.params}</span><span>{d.quant}</span>
+      {d.size_gb && <span>{d.size_gb} GB</span>}
+      {d.min_vram_gb && <span>VRAM {d.min_vram_gb}GB+</span>}
+      <span>{d.license}</span>
+      {d.tags.map((t) => <span>#{t}</span>)}
+      <span class="installed-badge">설치됨</span>
+    </div>
+
+    <div class="actions">
+      <DockActions model={model} size="lg" />
+    </div>
+
+    <h2>Abstract</h2>
+    <p>{d.abstract}</p>
+
+    <h2>Quick start</h2>
+    {d.ollama ? (
+      <>
+        <pre class="cmd"><button class="copy" data-copy={`ollama run ${d.ollama}`}>복사</button>ollama run {d.ollama}</pre>
+        <pre class="cmd"><button class="copy" data-copy={`curl http://localhost:11434/api/chat -d '{"model":"${d.ollama}","messages":[{"role":"user","content":"안녕"}]}'`}>복사</button>curl http://localhost:11434/api/chat -d '&#123;"model":"{d.ollama}","messages":[&#123;"role":"user","content":"안녕"&#125;]&#125;'</pre>
+      </>
+    ) : (
+      <p class="note">공개되면 여기에 실행 명령이 표시됩니다.</p>
+    )}
+
+    <h2>Model card</h2>
+    <table class="spec">
+      <tbody>
+        <tr><td>베이스 모델</td><td>{d.base_model}</td></tr>
+        <tr><td>파라미터 / 양자화</td><td>{d.params} · {d.quant}</td></tr>
+        <tr><td>권장 GPU 메모리</td><td>{d.min_vram_gb ? `${d.min_vram_gb}GB 이상 (CPU만으로도 느리게 동작)` : '-'}</td></tr>
+        <tr><td>라이선스</td><td>{d.license}</td></tr>
+        {d.dataset && <tr><td>학습 데이터</td><td>{d.dataset.repo}{d.dataset.license && ` (${d.dataset.license})`}</td></tr>}
+        {d.roles.length > 0 && <tr><td>연습하는 역할</td><td>{d.roles.join(' · ')}</td></tr>}
+      </tbody>
+    </table>
+
+    <h2>Evaluation</h2>
+    {d.eval.some((e) => e.base != null || e.tuned != null) ? (
+      <div class="bars">
+        {d.eval.map((e) => (
+          <div class="row">
+            <label>{e.benchmark}</label>
+            {e.base != null && <div class="bar base"><i style={`width:${(e.base / max) * 100}%`}></i></div>}
+            {e.tuned != null && <div class="bar tuned"><i style={`width:${(e.tuned / max) * 100}%`}></i></div>}
+            <small>베이스 {e.base ?? '-'} → 튜닝 <span class="lime">{e.tuned ?? '-'}</span></small>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div>
+        <p class="note">평가 예정 지표: {d.eval.map((e) => e.benchmark).join(', ') || '정해지는 대로 공개'}</p>
+      </div>
+    )}
+
+    <h2>Limitations</h2>
+    <p class="note">{d.disclaimer ?? '소형 모델은 틀린 내용을 그럴듯하게 말할 수 있습니다. 중요한 결정에는 반드시 원문과 전문가를 확인하세요.'}</p>
+
+    <h2>Citation</h2>
+    <pre class="cmd"><button class="copy" data-copy={bibtex}>복사</button>{bibtex}</pre>
+  </article>
+</Base>

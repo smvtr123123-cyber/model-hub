@@ -1,0 +1,18 @@
+title: Ko-Code-4B
+tagline: 전자정부 프레임워크·Spring·SQL 등 국내 SI 현장 코드에 강한 코딩 도우미
+category: code
+status: planned
+order: 3
+base_model: Qwen/Qwen3-4B-Instruct-2507
+params: 4B
+quant: Q4_K_M
+min_vram_gb: 4
+license: Apache-2.0
+tags: [egovframe, spring, sql, 한국어주석]
+abstract: >-
+  범용 코딩 실력으로는 큰 모델을 이길 수 없으므로, 한국 공공·SI 프로젝트에서 자주 쓰는 전자정부 표준프레임워크,
+  MyBatis SQL, 한국어 주석·요구사항 문서를 코드로 옮기는 작업에 집중합니다. 라이선스가 허용된 공개 저장소 코드만 사용합니다.
+roles: [ML 엔지니어, AI 에이전트 엔지니어]
+eval:
+  - { benchmark: "HumanEval (회귀 확인)" }
+  - { benchmark: "전자정부 프레임워크 과제셋" }

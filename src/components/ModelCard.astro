@@ -1,0 +1,25 @@
+---
+import DockActions from './DockActions.astro';
+import { CATEGORIES, STATUS } from '../data/site';
+const { model } = Astro.props;
+const d = model.data;
+const href = `${import.meta.env.BASE_URL}models/${model.id}/`;
+---
+<article class="card" data-cat={d.category} data-model-pull={d.ollama ?? ''}>
+  <div class="card-top">
+    <span class="eyebrow">{CATEGORIES[d.category].en} · {CATEGORIES[d.category].label}</span>
+    <span class={`status ${STATUS[d.status].cls}`}>{STATUS[d.status].label}</span>
+  </div>
+  <h3><a href={href}>{d.title}</a></h3>
+  <p>{d.tagline}</p>
+  <div class="specs">
+    <span>{d.params}</span>
+    <span>{d.quant}</span>
+    {d.size_gb && <span>{d.size_gb} GB</span>}
+    {d.min_vram_gb && <span>VRAM {d.min_vram_gb}GB+</span>}
+    <span class="installed-badge">설치됨</span>
+  </div>
+  <div class="card-actions">
+    <DockActions model={model} />
+  </div>
+</article>

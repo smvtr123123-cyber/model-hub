@@ -1,0 +1,7 @@
+# GitHub에 push하면 Netlify가 이 설정대로 빌드하고 배포합니다.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

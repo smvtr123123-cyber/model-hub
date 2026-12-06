@@ -1,0 +1,22 @@
+# 실제로 바로장착을 시험해 볼 수 있는 베이스 모델 (내 모델들의 출발점)
+title: Qwen3-4B-Instruct-2507
+tagline: 이 사이트의 모든 4B 모델이 출발하는 베이스 모델. 바로장착 기능 시험용.
+category: base
+status: released
+order: 0
+base_model: Qwen/Qwen3-4B-Instruct-2507
+params: 4B
+quant: Q4_K_M
+size_gb: 2.5
+min_vram_gb: 4
+license: Apache-2.0
+ollama: qwen3:4b-instruct
+huggingface: Qwen/Qwen3-4B-Instruct-2507
+tags: [base, instruct, korean-ok]
+abstract: >-
+  Alibaba Qwen 팀의 4B 지시응답 모델(2507 버전)입니다. 생각 과정(thinking) 없이 바로 답하는 버전이라
+  GTX 1070에서 약 44 tok/s로 동작합니다(직접 측정). 이 허브의 체험·세무·코딩·상식 모델은 모두 이 모델에
+  LoRA를 학습시킨 뒤 GGUF로 변환해 공개합니다.
+roles: [ML 엔지니어 (벤치마크)]
+eval:
+  - { benchmark: "생성 속도 tok/s (GTX 1070, Q4_K_M)", tuned: 44.1 }
