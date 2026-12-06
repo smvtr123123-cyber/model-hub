@@ -27,7 +27,7 @@ const base = import.meta.env.BASE_URL;
           <a href={`${base}#models`}>모델</a>
           <a href={`${base}#dock`}>바로장착</a>
           <a href={`${base}#roadmap`}>로드맵</a>
-          <a href={SITE.huggingface} target="_blank" rel="noopener">Hugging Face ↗</a>
+          {SITE.huggingface && <a href={SITE.huggingface} target="_blank" rel="noopener">Hugging Face ↗</a>}
           <a href={SITE.github} target="_blank" rel="noopener">GitHub ↗</a>
         </nav>
         <a class="ollama-pill" id="ollama-pill" href={`${base}#dock`} title="내 PC의 Ollama 연결 상태"><i></i><span>Ollama 확인 중</span></a>

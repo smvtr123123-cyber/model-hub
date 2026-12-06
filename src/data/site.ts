@@ -1,8 +1,8 @@
-// 사이트 이름, 링크 등 한곳에서 바꾸는 설정
+﻿// 사이트 이름, 링크 등 한곳에서 바꾸는 설정
 export const SITE = {
   name: 'MODEL DOCK',
-  github: 'https://github.com/<내아이디>/model-hub',
-  huggingface: 'https://huggingface.co/<내아이디>',
+  github: 'https://github.com/smvtr123123-cyber/model-hub',
+  huggingface: '', // Hugging Face 계정을 만들면 'https://huggingface.co/<아이디>' 로 채우기 (비어 있으면 메뉴에서 숨김)
 };
 
 export const CATEGORIES: Record<string, { label: string; en: string }> = {
