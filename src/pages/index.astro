@@ -6,18 +6,16 @@ import { CATEGORIES, SITE } from '../data/site';
 
 const models = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
 const cats = [...new Set(models.map((m) => m.data.category))];
-const heroLabels = ['ROUTER', 'CODE', 'TAX', 'GENERAL', 'PUBLIC', 'LAB'];
 const released = models.filter((m) => m.data.status === 'released').length;
 ---
 <Base>
   <div class="wrap">
     <section class="hero">
       <div>
-        <div class="eyebrow"><span class="dot"></span>Small domain models for your own PC.</div>
-        <h1>
-          <span>Small models.</span>
-          <span class="lime">Docked</span>
-          <span class="lime">locally.</span>
+        <div class="prompt-line"><span class="accent">~/models</span> $ dock --local<span class="caret-sm"></span></div>
+        <h1 class="hero-ko">
+          <span>작은 모델을</span>
+          <span>내 PC에 <em class="accent">꽂다.</em><i class="cursor" aria-hidden="true"></i></span>
         </h1>
         <p class="lead">
           코딩, 세무·회계, 일반상식처럼 한 분야만 잘하는 한국어 소형 모델.<br />
@@ -28,20 +26,14 @@ const released = models.filter((m) => m.data.status === 'released').length;
           <a class="btn btn-ghost" href="#dock">바로장착은 어떻게? ↗</a>
         </div>
       </div>
-      <div class="hero-canvas-box">
-        <div class="hero-caption eyebrow">
-          {SITE.name} / DOMAIN CONNECTION
-          <small>작은 전문 모델들, 하나의 허브로 연결.</small>
+      <div class="term" aria-label="바로장착 과정을 보여주는 터미널 데모">
+        <div class="term-bar">
+          <span class="lights"><i></i><i></i><i></i></span>
+          <span class="term-title">PowerShell — {SITE.name.toLowerCase().replace(' ', '-')}</span>
+          <button class="term-btn" id="term-pause" title="일시정지">❚❚</button>
         </div>
-        <canvas id="hero3d" aria-label="도메인 모델 연결 3D 그림"></canvas>
-        <div class="hero-legend">
-          <span><b>SMALL</b></span><span><b>SPECIALIZED</b></span><span>LOCAL</span>
-          <span style="letter-spacing:0;text-transform:none">3D · 드래그하여 회전</span>
-        </div>
-        <div class="hero-ctrl">
-          <button id="hero-reset" title="시점 초기화">↺</button>
-          <button id="hero-pause" title="일시정지">❚❚</button>
-        </div>
+        <pre class="term-body" id="term-body"></pre>
+        <div class="term-foot"><span>DEMO</span><span id="term-model">ko-tax-4b</span><span>Q4_K_M · LOCAL</span></div>
       </div>
     </section>
     <div class="strip"><span>TRAIN. EVALUATE. DOCK.</span><span>{models.length} MODELS · {released} RELEASED</span><span>QWEN3 · GGUF · OLLAMA</span></div>
@@ -50,7 +42,7 @@ const released = models.filter((m) => m.data.status === 'released').length;
   <section class="block" id="models">
     <div class="wrap">
       <div class="eyebrow"><span class="dot"></span>Models</div>
-      <h2>필요한 분야만,<br /><span class="lime">가볍게.</span></h2>
+      <h2>필요한 분야만,<br /><span class="accent">가볍게.</span></h2>
       <p class="sub">모든 모델은 8GB GPU(GTX 1070급)에서 돌아가는 크기로 만듭니다. 공개 전 모델은 학습 과정과 평가 계획을 상세 페이지에서 볼 수 있습니다.</p>
       <div class="filters" id="filters">
         <button class="on" data-f="all">전체</button>
@@ -65,7 +57,7 @@ const released = models.filter((m) => m.data.status === 'released').length;
   <section class="block" id="dock">
     <div class="wrap">
       <div class="eyebrow"><span class="dot"></span>How docking works</div>
-      <h2>바로장착은<br /><span class="lime">이렇게 동작합니다.</span></h2>
+      <h2>바로장착은<br /><span class="accent">이렇게 동작합니다.</span></h2>
       <p class="sub">
         이 사이트는 모델 파일을 직접 갖고 있지 않습니다. 버튼을 누르면 브라우저가 <b>내 PC의 Ollama</b>에게 "이 모델을 받아라"라고 요청하고,
         Ollama가 Hugging Face / Ollama 레지스트리에서 직접 내려받습니다. 진행률은 Ollama가 실시간으로 알려줍니다.
@@ -74,7 +66,7 @@ const released = models.filter((m) => m.data.status === 'released').length;
         <div>
           <b>STEP 01</b>
           <h4>Ollama 설치·실행</h4>
-          <p><a class="lime" href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>에서 설치하면 백그라운드에서 자동으로 실행됩니다. 우측 상단 표시가 <span class="lime">연결됨</span>으로 바뀌면 준비 완료.</p>
+          <p><a class="accent" href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a>에서 설치하면 백그라운드에서 자동으로 실행됩니다. 우측 상단 표시가 <span class="accent">연결됨</span>으로 바뀌면 준비 완료.</p>
         </div>
         <div>
           <b>STEP 02</b>
@@ -101,7 +93,7 @@ const released = models.filter((m) => m.data.status === 'released').length;
   <section class="block" id="roadmap">
     <div class="wrap">
       <div class="eyebrow"><span class="dot"></span>Roadmap</div>
-      <h2>한 모델씩,<br /><span class="lime">기록하며 공개합니다.</span></h2>
+      <h2>한 모델씩,<br /><span class="accent">기록하며 공개합니다.</span></h2>
       <div class="steps">
         <div><b>PHASE 01</b><h4>체험 모델</h4><p>공공기관 규정 RAG + 첫 LoRA. 학습 → 평가 → GGUF → 공개 파이프라인을 처음부터 끝까지 한 번 완주.</p></div>
         <div><b>PHASE 02</b><h4>세무·회계 / 코딩</h4><p>법령 기반 세무 QA, 전자정부 프레임워크·SQL 중심 코딩. 도메인 모델 + RAG 팩으로 공개.</p></div>
@@ -112,12 +104,10 @@ const released = models.filter((m) => m.data.status === 'released').length;
 </Base>
 
 <script>
-  import { mountHero } from '../scripts/hero3d';
-  const canvas = document.getElementById('hero3d') as HTMLCanvasElement;
-  const hero = mountHero(canvas, ['ROUTER', 'CODE', 'TAX', 'GENERAL', 'PUBLIC', 'LAB']);
-  document.getElementById('hero-reset')!.onclick = () => hero.reset();
-  const pause = document.getElementById('hero-pause')!;
-  pause.onclick = () => (pause.textContent = hero.toggle() ? '❚❚' : '▶');
+  import { mountTerminal } from '../scripts/terminal';
+  const term = mountTerminal(document.getElementById('term-body')!, document.getElementById('term-model')!);
+  const pause = document.getElementById('term-pause')!;
+  pause.onclick = () => (pause.textContent = term.toggle() ? '❚❚' : '▶');
 
   // 카테고리 필터
   const filters = document.getElementById('filters')!;

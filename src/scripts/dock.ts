@@ -81,7 +81,7 @@ async function pull(dock: HTMLElement) {
   if (!installed) {
     setMsg(
       dock,
-      `Ollama가 감지되지 않았어요. Ollama를 실행한 뒤 다시 누르거나, 터미널에서 <code>ollama pull ${model}</code> 을 실행하세요. <a class="lime" href="/#dock">설정 방법 →</a>`,
+      `Ollama가 감지되지 않았어요. Ollama를 실행한 뒤 다시 누르거나, 터미널에서 <code>ollama pull ${model}</code> 을 실행하세요. <a class="accent" href="/#dock">설정 방법 →</a>`,
       'err',
     );
     return;

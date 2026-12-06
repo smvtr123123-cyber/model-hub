@@ -7,7 +7,7 @@ const href = `${import.meta.env.BASE_URL}models/${model.id}/`;
 ---
 <article class="card" data-cat={d.category} data-model-pull={d.ollama ?? ''}>
   <div class="card-top">
-    <span class="eyebrow">{CATEGORIES[d.category].en} · {CATEGORIES[d.category].label}</span>
+    <span class="slot-id">SLOT {String(d.order).padStart(2, '0')} · {CATEGORIES[d.category].label}</span>
     <span class={`status ${STATUS[d.status].cls}`}>{STATUS[d.status].label}</span>
   </div>
   <h3><a href={href}>{d.title}</a></h3>
