@@ -75,7 +75,9 @@ const bibtex = `@misc{${model.id.replace(/-/g, '_')}_${year},
             <label>{e.benchmark}</label>
             {e.base != null && <div class="bar base"><i style={`width:${(e.base / max) * 100}%`}></i></div>}
             {e.tuned != null && <div class="bar tuned"><i style={`width:${(e.tuned / max) * 100}%`}></i></div>}
-            <small>베이스 {e.base ?? '-'} → 튜닝 <span class="accent">{e.tuned ?? '-'}</span></small>
+            {e.base != null
+              ? <small>베이스 {e.base} → 튜닝 <span class="accent">{e.tuned ?? '-'}</span></small>
+              : <small>측정값 <span class="accent">{e.tuned ?? '-'}</span></small>}
           </div>
         ))}
       </div>
