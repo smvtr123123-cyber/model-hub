@@ -18,12 +18,17 @@ abstract: >-
   GTX 1070에서 약 43 tok/s로 동작합니다. 1.7B·4B·8B, Q4·Q8 다섯 가지를 직접 비교한 1주차 벤치마크에서
   규정을 함께 넣어 줬을 때 8B와 같은 품질(사실 정확도 98%, 근거 조항 인용 100%)을 1.6배 빠른 속도로 내어
   베이스 모델로 확정했습니다. 반대로 규정 없이 물으면 정확도가 14%에 그쳐, 규정 검색(RAG)이 꼭 필요하다는 것도
-  확인했습니다. 이 허브의 체험·세무·코딩·상식 모델은 모두 이 모델에 LoRA를 학습시킨 뒤 GGUF로 변환해 공개합니다.
-  측정 방법과 원자료: https://github.com/smvtr123123-cyber/regulation-agent/blob/main/docs/week1-benchmark.md
-roles: [ML 엔지니어 (벤치마크)]
+  확인했습니다. 2주차에는 공공기관 규정 5개로 만든 RAG에서 38문항 중 74%를 정확히 답했고 없는 조항을 지어낸 인용은
+  0건이었습니다. 3주차에는 여비 계산기·규정 검색 도구를 스스로 골라 쓰는 에이전트로 도구 선택 90%를 기록했습니다.
+  이 허브의 체험·세무·코딩·상식 모델은 모두 이 모델에 LoRA를 학습시킨 뒤 GGUF로 변환해 공개합니다.
+  측정 방법과 원자료: https://github.com/smvtr123123-cyber/regulation-agent/tree/main/docs (주차별 리포트)
+roles: [ML 엔지니어 (벤치마크), AI 엔지니어 (RAG), AI 에이전트 엔지니어 (도구 호출)]
 eval:
   - { benchmark: "규정 제공 시 사실 정확도 % (법령 기반 22문항)", tuned: 98 }
   - { benchmark: "규정 제공 시 근거 조항 인용 %", tuned: 100 }
   - { benchmark: "규정 없이 물었을 때 사실 정확도 %", tuned: 14 }
   - { benchmark: "생성 속도 tok/s (GTX 1070, 문맥 2k)", tuned: 42.7 }
   - { benchmark: "생성 속도 tok/s (GTX 1070, 문맥 8k)", tuned: 36.8 }
+  - { benchmark: "RAG 답변 정답률 % (규정 38문항, 사람 채점)", tuned: 74 }
+  - { benchmark: "RAG 지어낸 근거 인용 % (낮을수록 좋음)", tuned: 0 }
+  - { benchmark: "에이전트 도구 선택 정확도 % (10문항)", tuned: 90 }

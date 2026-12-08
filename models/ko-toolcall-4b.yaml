@@ -10,9 +10,13 @@ min_vram_gb: 4
 license: Apache-2.0
 tags: [function-calling, mcp, agent]
 abstract: >-
-  "다음 주 부산 출장 일비 계산해줘" 같은 요청을 calc_travel_expense(city, days) 같은 도구 호출로 정확히 바꾸는 것만 잘하는 모델입니다.
-  토이 프로젝트에서 만든 MCP 도구들을 그대로 학습 데이터로 재활용합니다.
+  "부산으로 2박 3일 출장, KTX 12만원이면 여비 얼마야?" 같은 요청을
+  calculate_travel_expense(grade, area, days, nights, region, transport_spent …) 같은 도구 호출로 정확히 바꾸는 것만 잘하는 모델입니다.
+  토이 프로젝트에서 만든 여비 계산기·규정 검색 MCP 도구를 그대로 학습 데이터로 재활용합니다.
+  학습 전 베이스 모델은 도구 선택 90%였고, 금액 질문을 검색으로 처리하거나 질문 속 교통비를 인자에서 빠뜨리는 실수가 있었습니다.
+  긴 규칙 프롬프트 없이도 이런 실수를 줄이는 것이 목표입니다.
 roles: [AI 에이전트 엔지니어, ML 엔지니어]
 eval:
-  - { benchmark: "도구 선택 정확도" }
-  - { benchmark: "인자 JSON 정확도" }
+  - { benchmark: "도구 선택 정확도 % (10문항)", base: 90 }
+  - { benchmark: "답 속 기대 금액·핵심어 포함 %", base: 100 }
+  - { benchmark: "인자 JSON 정확도 %" }

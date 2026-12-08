@@ -12,7 +12,10 @@ tags: [embedding, retrieval, rag]
 abstract: >-
   생성 모델이 아닌 "검색용" 모델입니다. 규정 질문과 정답 조항 쌍으로 미세조정해 RAG의 검색 단계(Hit@3)를 끌어올립니다.
   Ollama에서 임베딩 모델로 바로 쓸 수 있어 다른 RAG 프로젝트에도 끼워 넣을 수 있습니다.
+  학습 전 기준(bge-m3 원본, 규정 5개 149조항·골든셋 38문항): Hit@3 92%, MRR 0.83. 같은 조건에서 키워드 검색(BM25)은
+  Hit@3 66%, 혼합 검색은 79%여서 의미 검색 단독이 가장 좋았습니다. 상위 3개 안에 정답을 못 찾은 3문항을 줄이는 것이 개선 목표입니다.
 roles: [ML 엔지니어, AI 엔지니어]
 eval:
-  - { benchmark: "검색 Hit@3" }
-  - { benchmark: "MRR@10" }
+  - { benchmark: "검색 Hit@1 %", base: 76 }
+  - { benchmark: "검색 Hit@3 %", base: 92 }
+  - { benchmark: "MRR ×100", base: 83 }
