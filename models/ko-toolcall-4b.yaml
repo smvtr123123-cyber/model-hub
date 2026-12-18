@@ -1,22 +1,37 @@
 title: Ko-ToolCall-4B
-tagline: 한국어 업무 요청을 정확한 함수 호출(JSON)로 바꾸는 에이전트 전용 모델
+tagline: 한국어 업무 요청을 정확한 함수 호출(JSON)로 바꾸는 에이전트 전용 모델 — 첫 공개 모델
 category: agent
-status: planned
-order: 7
+status: released
+order: 1
 base_model: Qwen/Qwen3-4B-Instruct-2507
 params: 4B
 quant: Q4_K_M
+size_gb: 2.5
 min_vram_gb: 4
 license: Apache-2.0
-tags: [function-calling, mcp, agent]
+ollama: hf.co/smjeong88/ko-toolcall-4b:Q4_K_M
+huggingface: smjeong88/ko-toolcall-4b
+tags: [function-calling, mcp, agent, qlora]
 abstract: >-
-  "부산으로 2박 3일 출장, KTX 12만원이면 여비 얼마야?" 같은 요청을
-  calculate_travel_expense(grade, area, days, nights, region, transport_spent …) 같은 도구 호출로 정확히 바꾸는 것만 잘하는 모델입니다.
-  토이 프로젝트에서 만든 여비 계산기·규정 검색 MCP 도구를 그대로 학습 데이터로 재활용합니다.
-  학습 전 베이스 모델은 도구 선택 90%였고, 금액 질문을 검색으로 처리하거나 질문 속 교통비를 인자에서 빠뜨리는 실수가 있었습니다.
-  긴 규칙 프롬프트 없이도 이런 실수를 줄이는 것이 목표입니다.
+  "광주로 1박 2일 출장, 숙소 7만원, 고속버스 왕복 5만 4천원이면 얼마야?" 같은 요청을
+  calculate_travel_expense(grade, area, same_day, days, nights, region, …) 같은 도구 호출로 바꾸고,
+  도구 결과를 근거 조항과 함께 짧게 답하도록 Qwen3-4B를 QLoRA로 파인튜닝한 모델입니다.
+  지식이 아니라 행동(도구 선택·인자 추출·근거 인용·범위 밖 거절·후속 질문)을 가르쳤고,
+  여비 금액표와 규정 조항은 계산기 코드와 규정 검색(RAG)이 맡습니다.
+  학습 데이터 1,101건(공개 규정으로 생성, 계산 정답은 코드로 보장)으로 Kaggle T4에서 284분 학습했습니다.
+  학습과 분리한 평가셋 40문항에서 답 정확도 60% → 80%, 인자 50% → 75%, 범위 밖 거절 0% → 100%로 올랐고,
+  응답도 8.5초 → 5.5초로 빨라졌습니다. 규정 답(정답 조항 포함)은 60%로 그대로이며,
+  일부 복무 질문을 과잉 거절하는 약점이 남아 있습니다.
+  학습 리포트: https://github.com/smvtr123123-cyber/regulation-agent/blob/main/docs/week4-training.md
 roles: [AI 에이전트 엔지니어, ML 엔지니어]
 eval:
-  - { benchmark: "도구 선택 정확도 % (10문항)", base: 90 }
-  - { benchmark: "답 속 기대 금액·핵심어 포함 %", base: 100 }
-  - { benchmark: "인자 JSON 정확도 %" }
+  - { benchmark: "전체 답 정확도 % (평가셋 40문항)", base: 60, tuned: 80 }
+  - { benchmark: "도구 선택 정확도 %", base: 88, tuned: 95 }
+  - { benchmark: "계산 인자 정확도 % (24문항)", base: 50, tuned: 75 }
+  - { benchmark: "계산 답 금액 정확도 %", base: 75, tuned: 83 }
+  - { benchmark: "규정 답 정답 조항 포함 % (10문항)", base: 60, tuned: 60 }
+  - { benchmark: "범위 밖 질문 거절 % (6문항)", base: 0, tuned: 100 }
+  - { benchmark: "평균 응답 초 (GTX 1070, 낮을수록 좋음)", base: 8.5, tuned: 5.5 }
+disclaimer: >-
+  개인 학습 프로젝트입니다. 한국산업단지공단과 무관하며, 공단이 공개한 규정 문서만 사용했습니다.
+  특정 규정·특정 도구 전용 모델이라 실제 여비 정산에는 원문 규정 확인이 필요합니다.
