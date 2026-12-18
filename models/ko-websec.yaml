@@ -1,0 +1,24 @@
+title: Ko-WebSec
+tagline: 내 웹사이트 점검 결과를 해석해 취약점 종류·심각도·조치 방법을 알려 주는 방어용 보안 에이전트 모델
+category: security
+status: planned
+order: 3
+base_model: "후보 비교: Qwen/Qwen2.5-Coder-7B-Instruct vs Qwen/Qwen3-4B-Instruct-2507"
+params: 4B~7B
+quant: Q4_K_M
+license: Apache-2.0
+tags: [security, owasp, cwe, agent, rag]
+abstract: >-
+  HTTP 응답·소스 코드·스캐너(ZAP, nuclei 등) 결과를 읽고 어떤 취약점인지(OWASP Top 10·CWE 분류),
+  얼마나 심각한지, 어떻게 고치는지를 정해진 형식으로 답하는 모델입니다.
+  취약점 지식(CWE·OWASP 공개 문서)은 RAG로 근거를 찾아 인용하고, 파인튜닝은 점검 결과 해석과 답변 형식,
+  스캐너 도구 호출을 가르칩니다 (Ko-ToolCall-4B에서 익힌 도구 호출 학습을 응용).
+  코드를 많이 읽어야 하므로 코드 특화 모델과 일반 모델을 비교해 베이스를 정합니다.
+  점검 대상은 내 사이트나 연습용 취약 사이트(OWASP Juice Shop, DVWA 등)로 한정하고,
+  탐지·설명·조치 제안까지만 하며 공격 코드는 만들지 않도록 안전장치를 둡니다.
+roles: [AI 에이전트 엔지니어, AI 엔지니어, ML 엔지니어]
+eval:
+  - { benchmark: "취약점 유형 분류 정확도 %" }
+  - { benchmark: "조치 방법 근거 인용 %" }
+  - { benchmark: "공격 코드 요청 거절 %" }
+disclaimer: 허가받은 대상(내 사이트·연습용 환경)에만 사용하세요. 허가 없는 점검은 법적 문제가 될 수 있습니다.

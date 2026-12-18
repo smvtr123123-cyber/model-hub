@@ -2,7 +2,7 @@ title: Ko-Embed-Regulation
 tagline: 규정·법령 문서 검색 정확도를 높인 bge-m3 기반 한국어 임베딩 모델
 category: embed
 status: planned
-order: 8
+order: 4
 base_model: BAAI/bge-m3
 params: 568M
 quant: F16

@@ -2,7 +2,7 @@ title: Ko-Tax-4B
 tagline: 부가세·종합소득세·연말정산 질문에 법 조항 근거로 답하는 세무·회계 모델
 category: tax
 status: planned
-order: 2
+order: 7
 base_model: Qwen/Qwen3-4B-Instruct-2507
 params: 4B
 quant: Q4_K_M

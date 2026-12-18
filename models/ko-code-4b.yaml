@@ -2,7 +2,7 @@ title: Ko-Code-4B
 tagline: 전자정부 프레임워크·Spring·SQL 등 국내 SI 현장 코드에 강한 코딩 도우미
 category: code
 status: planned
-order: 3
+order: 8
 base_model: Qwen/Qwen3-4B-Instruct-2507
 params: 4B
 quant: Q4_K_M

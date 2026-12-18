@@ -2,7 +2,7 @@ title: Ko-Gongmun-1.7B
 tagline: 메모를 공문서·보고서·보도자료 문체로 바꿔 주는 공공·행정 문서 모델
 category: public
 status: planned
-order: 5
+order: 9
 base_model: Qwen/Qwen3-1.7B
 params: 1.7B
 quant: Q4_K_M

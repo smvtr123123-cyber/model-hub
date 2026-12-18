@@ -8,7 +8,7 @@ const models = defineCollection({
   schema: z.object({
     title: z.string(),
     tagline: z.string(),
-    category: z.enum(['base', 'lab', 'code', 'general', 'tax', 'public', 'agent', 'embed']),
+    category: z.enum(['base', 'lab', 'code', 'general', 'tax', 'public', 'agent', 'embed', 'security']),
     status: z.enum(['released', 'training', 'planned']),
     order: z.number().default(99),
     base_model: z.string(),

@@ -1,8 +1,8 @@
-﻿// 사이트 이름, 링크 등 한곳에서 바꾸는 설정
+// 사이트 이름, 링크 등 한곳에서 바꾸는 설정
 export const SITE = {
   name: 'MODEL DOCK',
   github: 'https://github.com/smvtr123123-cyber/model-hub',
-  huggingface: '', // Hugging Face 계정을 만들면 'https://huggingface.co/<아이디>' 로 채우기 (비어 있으면 메뉴에서 숨김)
+  huggingface: 'https://huggingface.co/smjeong88', // 비어 있으면 메뉴에서 숨김
 };
 
 export const CATEGORIES: Record<string, { label: string; en: string }> = {
@@ -14,6 +14,7 @@ export const CATEGORIES: Record<string, { label: string; en: string }> = {
   public: { label: '공공·행정', en: 'PUBLIC' },
   agent: { label: '에이전트', en: 'AGENT' },
   embed: { label: '검색·임베딩', en: 'EMBED' },
+  security: { label: '보안·개인정보', en: 'SECURITY' },
 };
 
 export const STATUS: Record<string, { label: string; cls: string }> = {

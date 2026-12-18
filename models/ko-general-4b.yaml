@@ -2,7 +2,7 @@ title: Ko-General-4B
 tagline: 한국사·지리·문화·생활 상식을 한국 맥락으로 답하는 일반상식 모델
 category: general
 status: planned
-order: 4
+order: 10
 base_model: Qwen/Qwen3-4B-Instruct-2507
 params: 4B
 quant: Q4_K_M
