@@ -1,15 +1,14 @@
 // "바로 대화" 동작 원리
 // ─────────────────────────────────────────────────────────────
-//   1) 고른 모델에 POST /api/chat 으로 [대화 + 도구 목록]을 보낸다. 답은 한 줄씩 JSON 으로 흘러나온다.
+//   1) 고른 모델에 [대화 + 도구 목록]을 보낸다. 답은 한 줄씩 JSON 으로 흘러나온다.
+//      원본 모델은 /api/chat, 파인튜닝 모델은 학습 때 형식 그대로 /api/generate (qwen-prompt.ts 참고).
 //   2) 모델이 "이 도구를 이 인자로 불러 달라"고 하면 브라우저가 계산하고, 결과를 대화에 붙여 다시 보낸다.
 //   3) 도구 호출 없이 글로 답하면 그것이 최종 답이다.
 // 모델이 쓴 글은 textContent 로만 넣는다. HTML 로 넣으면 답 속의 태그가 실행될 수 있다.
 import regulation from '../data/regulation-tools.json';
 import { OLLAMA, detect, norm } from './dock';
+import { qwenPrompt, splitCalls, type Call, type Message } from './qwen-prompt';
 import { travelExpense } from './travel';
-
-type Call = { function: { name: string; arguments: Record<string, unknown> | string } };
-type Message = { role: string; content: string; tool_calls?: Call[]; tool_name?: string };
 
 const MAX_STEPS = 5;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -89,12 +88,15 @@ function shown(call: Call): string {
 }
 
 async function answer(model: string, messages: Message[], tools: boolean, body: HTMLElement, signal: AbortSignal): Promise<Message> {
-  const res = await fetch(`${OLLAMA}/api/chat`, {
+  const trained = tools && chosen().dataset.toolsOnly === 'true';
+  const options = { temperature: tools ? 0 : 0.7, num_ctx: 8192 };
+  const res = await fetch(`${OLLAMA}/api/${trained ? 'generate' : 'chat'}`, {
     method: 'POST',
-    body: JSON.stringify({
-      model, messages, stream: true, think: false, options: { temperature: tools ? 0 : 0.7, num_ctx: 8192 },
-      ...(tools ? { tools: regulation.tools } : {}),
-    }),
+    body: JSON.stringify(
+      trained
+        ? { model, prompt: qwenPrompt(messages, regulation.tools), raw: true, stream: true, options: { ...options, stop: ['<|im_start|>', '<|im_end|>'] } }
+        : { model, messages, stream: true, think: false, options, ...(tools ? { tools: regulation.tools } : {}) },
+    ),
     signal,
   });
   if (!res.ok || !res.body) {
@@ -111,9 +113,10 @@ async function answer(model: string, messages: Message[], tools: boolean, body: 
     const event = JSON.parse(line);
     if (event.error) throw new Error(event.error);
     if (event.message?.tool_calls) message.tool_calls = [...(message.tool_calls ?? []), ...event.message.tool_calls];
-    if (event.message?.content) {
-      message.content += event.message.content;
-      follow(() => (body.textContent = message.content));
+    const piece = event.message?.content ?? event.response;
+    if (piece) {
+      message.content += piece;
+      follow(() => (body.textContent = message.content.split('<tool_call>')[0])); // 호출문은 다 받은 뒤 따로 보여 준다
     }
     finished ||= event.done === true;
   };
@@ -126,7 +129,10 @@ async function answer(model: string, messages: Message[], tools: boolean, body: 
     if (done) break;
   }
   if (!finished) throw new Error('답이 중간에 끊겼습니다');
-  return message;
+  if (!trained) return message;
+  const split = splitCalls(message.content);
+  body.textContent = split.content;
+  return split;
 }
 
 async function ask(question: string) {
