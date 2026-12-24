@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ModelCard from '../components/ModelCard.astro';
+import Chat from '../components/Chat.astro';
 import { CATEGORIES, SITE } from '../data/site';
 
 const models = (await getCollection('models')).sort((a, b) => a.data.order - b.data.order);
@@ -89,6 +90,8 @@ const released = models.filter((m) => m.data.status === 'released').length;
       </div>
     </div>
   </section>
+
+  <Chat />
 
   <section class="block" id="roadmap">
     <div class="wrap">

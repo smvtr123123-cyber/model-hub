@@ -11,12 +11,12 @@
 //    (localhost 개발 서버는 Ollama 기본 허용 목록이라 설정 없이 동작)
 //  - 크롬은 공개 사이트가 localhost에 접근할 때 "로컬 네트워크 접근 허용" 팝업을 띄울 수 있음 → 허용
 
-const OLLAMA = 'http://localhost:11434';
+export const OLLAMA = 'http://localhost:11434';
 let installed: Set<string> | null = null;
 
-const norm = (m: string) => (m.includes(':') ? m : `${m}:latest`).toLowerCase();
+export const norm = (m: string) => (m.includes(':') ? m : `${m}:latest`).toLowerCase();
 
-async function detect(): Promise<Set<string> | null> {
+export async function detect(): Promise<Set<string> | null> {
   try {
     const r = await fetch(`${OLLAMA}/api/tags`, { signal: AbortSignal.timeout(2500) });
     if (!r.ok) throw new Error(String(r.status));
@@ -138,6 +138,7 @@ async function pull(dock: HTMLElement) {
     setMsg(dock, `장착 완료! 터미널에서 <code>ollama run ${model}</code> 로 바로 대화할 수 있어요.`, 'ok');
     installed = await detect();
     paintPill();
+    document.dispatchEvent(new Event('dock:changed')); // 바로 대화의 모델 목록도 새로 고친다
   } catch (e) {
     const err = e as Error;
     setMsg(dock, err.name === 'AbortError' ? '취소했어요. 다시 누르면 받던 곳부터 이어받습니다.' : `실패: ${err.message}`, 'err');

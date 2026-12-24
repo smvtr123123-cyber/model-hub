@@ -1,0 +1,62 @@
+---
+import data from '../data/chat-examples.json';
+import { CHAT_MODELS } from '../data/chat-models';
+const base = import.meta.env.BASE_URL;
+const [tuned, plain] = CHAT_MODELS;
+const call = (c: { tool: string; args: Record<string, unknown> }) =>
+  `${c.tool}(${Object.entries(c.args).map(([k, v]) => `${k}=${v}`).join(', ')})`;
+---
+<section class="block" id="chat">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Chat</div>
+    <h2>바꿔 가며<br /><span class="accent">바로 물어보세요.</span></h2>
+    <p class="sub">대화는 이 사이트가 아니라 <b>내 PC의 Ollama</b>에서 돌아갑니다. 질문도 답도 PC 밖으로 나가지 않습니다.</p>
+
+    <div class="chat" id="chat-box">
+      <div class="chat-top">
+        <label>모델
+          <select id="chat-model">
+            {CHAT_MODELS.map((m) => <option value={m.ollama} data-page={`${base}models/${m.id}`} data-tools-only={String(m.toolsOnly)}>{m.name}</option>)}
+          </select>
+        </label>
+        <label>방식
+          <select id="chat-mode">
+            <option value="tools">규정 도우미 (도구 사용)</option>
+            <option value="plain">일반 대화</option>
+          </select>
+        </label>
+        <button class="copy" id="chat-new" type="button">새 대화</button>
+      </div>
+      <p class="chat-state" id="chat-state" role="status">Ollama를 확인하고 있습니다.</p>
+      <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+      <form class="chat-form" id="chat-form">
+        <textarea id="chat-input" rows="1" maxlength="2000" aria-label="질문" placeholder="예) 2급인데 강릉 2박 3일, 숙박 6만원, 버스 왕복 5만원이면 여비가 얼마야?"></textarea>
+        <button class="btn btn-primary" id="chat-send" type="submit" disabled>보내기</button>
+      </form>
+    </div>
+
+    <h3 class="chat-h3">Ollama가 없다면, 저장해 둔 실제 답변</h3>
+    <p class="chat-src">두 모델에 같은 질문을 넣고 받은 답을 고치지 않고 옮겼습니다. {data.source}</p>
+    <div class="chat-examples">
+      {data.examples.map((e) => (
+        <details open={e.id === 'V13'}>
+          <summary>{e.question}</summary>
+          <p class="chat-note">{e.note}</p>
+          <div class="chat-pair">
+            {[{ m: tuned, r: e.tuned }, { m: plain, r: e.base }].map(({ m, r }) => (
+              <div>
+                <div class="who"><b>{m.name}</b><span class={r.ok ? 'ok' : 'no'}>{r.ok ? '맞음' : '틀림'} · {r.seconds}초</span></div>
+                {r.calls.map((c) => <code class="chat-call">{call(c as never)}</code>)}
+                <div class="chat-text">{r.answer}</div>
+              </div>
+            ))}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/chat';
+</script>
