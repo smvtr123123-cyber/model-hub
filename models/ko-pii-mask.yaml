@@ -9,6 +9,7 @@ quant: 양자화 안 함
 size_gb: 1.2
 min_vram_gb: 2
 license: 공개 전 (미정)
+installer: setup-ko-pii-mask.cmd
 tags: [pii, secrets, masking, encoder, legacy-code]
 abstract: >-
   PowerBuilder·Pro*C·Java·PHP 같은 레거시 소스와 설정 파일에서 이름, 주민등록번호, DB 계정과 비밀번호, 내부 IP 등

@@ -233,3 +233,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
   .chat-form { flex-direction: column; align-items: stretch; }
   .chat-form .btn { justify-content: center; }
 }
+
+.chat-text.ok { color: var(--accent); font-weight: 600; }
+.chat-text.no { font-weight: 600; }
+.chat-state .copy { padding: 6px 12px; margin: 0 6px; }
+#trial { scroll-margin-top: 100px; }
+.trial { padding-left: 22px; }
+.trial li { margin: 0 0 28px; padding-left: 6px; }
+.trial h3 { font-size: 17px; margin: 0 0 8px; }
+.trial p { margin: 0 0 12px; }
+.trial-dim { color: var(--muted); font-size: 14px; }

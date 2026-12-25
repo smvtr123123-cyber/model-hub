@@ -11,6 +11,9 @@ const dsUrl = d.dataset?.file ? `https://huggingface.co/datasets/${d.dataset.rep
     <button class={`btn btn-primary dock-btn ${cls}`} disabled={!ready} title={ready ? `ollama pull ${d.ollama}` : '아직 공개 전입니다'}>
       {ready ? '바로장착' : d.status === 'training' ? '학습 중' : '공개 예정'} <span aria-hidden="true">↓</span>
     </button>
+    {d.installer && (
+      <a class={`btn btn-line ${cls}`} href={`${import.meta.env.BASE_URL}models/${model.id}/#trial`}>회사 PC에서 시험 →</a>
+    )}
     {d.huggingface && (
       <a class={`btn btn-line ${cls}`} href={`https://huggingface.co/${d.huggingface}`} target="_blank" rel="noopener">원본보기 ↗</a>
     )}

@@ -1,0 +1,44 @@
+---
+// 회사 PC 시험 안내. 모델 YAML 에 installer 가 있을 때만 보인다.
+const { installer } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const steps = [
+  { t: '작은 폴더 검사하기', c: 'uv run --no-sync ko-pii-mask scan "C:\\work\\시험소스" --out "C:\\work\\결과"', d: '복사해 둔 소스 30~50개로 시작합니다. 화면에 "탐지 모델: 사용"과 "기존 도구: 실행"이 나와야 합니다. 끝에 나오는 "결과 파일" 경로를 다음 단계에 씁니다.' },
+  { t: '검토하기', c: 'uv run --no-sync ko-pii-mask review "C:\\work\\결과\\scan-….json"', d: '진짜면 확정, 아니면 오탐을 누릅니다. 파일 5개 이상은 원본을 처음부터 끝까지 읽고, 도구가 놓친 값을 직접 추가합니다. 이 숫자가 시험에서 가장 중요합니다. 다 끝나면 검토 완료를 누르고 Ctrl+C로 닫습니다.' },
+  { t: '사본 만들기', c: 'uv run --no-sync ko-pii-mask mask "C:\\work\\결과\\scan-….json" --out "C:\\work\\사본1"', d: '업로드 판정이 "불가"면 화면의 안내대로 남은 항목을 판정하고 새 폴더에 다시 만듭니다. "가능"이 나와도 시험 중에는 git에 올리지 않습니다.' },
+  { t: '숫자만 뽑기', c: 'uv run --no-sync python scripts\\trial_numbers.py "C:\\work\\결과\\scan-….json" --round 1 --read 5', d: '--round는 몇 번째 시험인지, --read는 끝까지 직접 읽은 파일 수입니다. 파일 이름이나 찾은 값은 나오지 않습니다.' },
+];
+---
+<h2 id="trial">회사 PC에서 시험하기</h2>
+<p class="note"><b>먼저 보안 담당자에게 허락을 받으세요.</b> 외부 프로그램을 들여와도 되는지, 회사 소스를 개인 도구로 검사해도 되는지 확인합니다. 하나라도 안 되면 여기서 멈춥니다. 검사는 그 PC 안에서만 하고 소스를 밖으로 보내지 않습니다.</p>
+<ol class="trial">
+  <li>
+    <h3>파일 세 가지를 한 폴더에 모으기</h3>
+    <p>모델과 도구는 아직 공개하지 않아 이 사이트에서 받을 수 없습니다. 만든 사람이 직접 가져온 파일로만 시험합니다.</p>
+    <pre class="cmd">{`C:\\work\\ko-pii-mask\\
+├─ pyproject.toml, src\\, scripts\\      도구 소스
+├─ models\\ko-pii-mask-encoder\\        탐지 모델 (1.2GB)
+├─ tools\\gitleaks\\gitleaks.exe        gitleaks
+└─ setup-ko-pii-mask.cmd              아래 버튼으로 받는 설치 도우미`}</pre>
+  </li>
+  <li>
+    <h3>패키지 설치하기</h3>
+    <p>설치 도우미를 받아 위 폴더에 넣고 두 번 누릅니다. 파일이 온전한지 확인한 뒤, 물어보고 나서 Python과 필요한 패키지(약 2.6GB)를 설치합니다.</p>
+    <p><a class="btn btn-primary btn-sm" href={installer} download>설치 도우미 받기 ↓</a></p>
+    <p class="trial-dim">Windows가 막으면 우회하지 말고 담당자에게 문의하세요. 직접 하려면 PowerShell에서 아래를 차례로 실행합니다.</p>
+    {['winget install --id astral-sh.uv', 'cd C:\\work\\ko-pii-mask', 'uv sync --no-dev'].map((c) => <pre class="cmd"><button class="copy" data-copy={c}>복사</button>{c}</pre>)}
+  </li>
+  {steps.map((s) => (
+    <li>
+      <h3>{s.t}</h3>
+      <p>{s.d}</p>
+      <pre class="cmd"><button class="copy" data-copy={s.c}>복사</button>{s.c}</pre>
+    </li>
+  ))}
+  <li>
+    <h3>결과 판정받기</h3>
+    <p>나온 양식을 그대로 "바로 대화"에 붙여 넣으면 기준을 통과했는지 알려 줍니다. 입력한 내용은 이 브라우저 밖으로 나가지 않습니다.</p>
+    <p><a class="btn btn-line btn-sm" href={`${base}?check=ko-pii-mask#chat`}>판정받으러 가기 →</a></p>
+  </li>
+</ol>
+<p class="note">1차를 통과하면 <b>다른 언어나 다른 부서의 폴더</b>로 2차를 합니다. 두 번 모두 통과해야 최종 검증 통과입니다. 결과 폴더와 대응표에는 가리기 전 원문이 들어 있으니 밖으로 가져가지 말고, 시험이 끝나면 지우세요.</p>

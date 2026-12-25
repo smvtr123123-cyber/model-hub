@@ -17,12 +17,14 @@ const call = (c: { tool: string; args: Record<string, unknown> }) =>
         <label>모델
           <select id="chat-model">
             {CHAT_MODELS.map((m) => <option value={m.ollama} data-page={`${base}models/${m.id}`} data-tools-only={String(m.toolsOnly)}>{m.name}</option>)}
+            <option value="trial-check" data-page={`${base}models/ko-pii-mask/#trial`} data-check="true">Ko-PII-Mask (시험 결과 판정)</option>
           </select>
         </label>
         <label>방식
           <select id="chat-mode">
             <option value="tools">규정 도우미 (도구 사용)</option>
             <option value="plain">일반 대화</option>
+            <option value="check" hidden>숫자로 판정 (모델 없이)</option>
           </select>
         </label>
         <button class="copy" id="chat-new" type="button">새 대화</button>

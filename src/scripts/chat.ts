@@ -9,6 +9,7 @@ import regulation from '../data/regulation-tools.json';
 import { OLLAMA, detect, norm } from './dock';
 import { qwenPrompt, splitCalls, type Call, type Message } from './qwen-prompt';
 import { travelExpense } from './travel';
+import { FORM, conclude, judge, parse, type Trial } from './trial-check';
 
 const MAX_STEPS = 5;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -23,8 +24,12 @@ const state = $('chat-state');
 let history: Message[] = [];
 let running: AbortController | null = null;
 let ready = false;
+let lastMode = 'tools';
+const trials: { 1?: Trial; 2?: Trial } = {}; // 이 화면을 닫으면 사라진다
 
 const chosen = () => modelEl.selectedOptions[0];
+const checking = () => chosen().dataset.check === 'true';
+const QUESTION = input?.placeholder;
 
 function add(parent: HTMLElement, tag: string, className: string, text = ''): HTMLElement {
   const el = document.createElement(tag);
@@ -46,10 +51,74 @@ function restart() {
   if (log.childElementCount) add(log, 'div', 'chat-split', '방식을 바꿔 새 대화를 시작합니다');
 }
 
+// Ko-PII-Mask 는 대화하는 모델이 아니다. 시험 숫자를 정해 둔 기준으로 계산해 준다. Ollama 는 필요 없다.
+function showCheck() {
+  modeEl.value = 'check';
+  modeEl.disabled = true;
+  modeEl.title = '이 모델은 대화형이 아니라서 시험 결과만 판정합니다';
+  input.placeholder = '회사 PC에서 뽑은 숫자 양식을 붙여 넣으세요';
+  ready = true;
+  state.textContent = '시험 숫자를 정해 둔 기준으로 계산합니다. Ollama 없이 되고, 입력은 이 브라우저 밖으로 나가지 않습니다. 소스 코드나 결과 파일은 넣지 마세요. ';
+  const fill = add(state, 'button', 'copy', '빈 양식 넣기') as HTMLButtonElement;
+  fill.type = 'button';
+  fill.onclick = () => {
+    if (input.value.trim() && !confirm('입력창의 내용을 빈 양식으로 바꿀까요?')) return;
+    input.value = FORM;
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  };
+  state.append(' ');
+  const link = add(state, 'a', 'accent', '시험 방법 →') as HTMLAnchorElement;
+  link.href = chosen().dataset.page!;
+  if (!running) send.disabled = false;
+}
+
+function check(text: string): boolean {
+  const turn = add(log, 'div', 'chat-turn');
+  const me = add(turn, 'div', 'chat-me');
+  const reply = add(turn, 'div', 'chat-reply');
+  const who = add(reply, 'div', 'who');
+  add(who, 'b', '', 'Ko-PII-Mask 시험 결과 판정');
+  add(who, 'span', '', '계산으로 판정');
+  let ok = false;
+  try {
+    const found = parse(text);
+    if (new Set(found.map((t) => t.round)).size !== found.length) throw new Error('같은 차수의 결과가 두 번 들어 있습니다. 1차와 2차로 나눠 주세요.');
+    me.textContent = `${found.map((t) => `${t.round}차`).join(', ')} 시험 결과를 입력했습니다`;
+    const report = ['[Model Dock 판정]'];
+    for (const trial of found) {
+      trials[trial.round] = trial;
+      const result = judge(trial);
+      const missed = result.missPercent === null ? '계산할 값 없음' : `${result.missPercent.toFixed(1)}% (${trial.counts['직접 추가']}/${trial.counts['확정'] + trial.counts['직접 추가']}건)`;
+      const lines = [`${trial.round}차 시험: ${result.outcome}`, `놓친 비율: ${missed}`, ...result.reasons.map((r) => `- ${r}`)];
+      add(reply, 'div', `chat-text ${result.outcome === '통과' ? 'ok' : 'no'}`, lines[0]);
+      add(reply, 'pre', 'chat-result', lines.slice(1).join('\n'));
+      report.push(...lines, `놓친 종류: ${Object.entries(trial.missed).map(([k, n]) => `${k} ${n}`).join(', ') || '없음'}`);
+    }
+    const final = conclude(trials[1], trials[2]);
+    add(reply, 'div', 'chat-text', final.text);
+    if (final.passed) add(reply, 'div', 'chat-text', '시험 기준을 채웠다는 뜻이며, 민감정보가 하나도 없다는 보증은 아닙니다. 올리기 전에 사람이 한 번 더 확인하세요.');
+    report.push(final.text);
+    const copy = add(reply, 'button', 'copy chat-again', '판정 결과 복사') as HTMLButtonElement;
+    copy.type = 'button';
+    copy.dataset.copy = report.join('\n');
+    ok = true;
+  } catch (e) {
+    me.textContent = '입력한 내용을 판정하지 못했습니다'; // 소스가 섞였을 수 있어 원문을 화면에 남기지 않는다
+    add(reply, 'div', 'chat-text no', (e as Error).message);
+  }
+  log.scrollTop = log.scrollHeight;
+  return ok;
+}
+
 async function refresh() {
   const option = chosen();
+  if (checking()) return showCheck();
+  if (modeEl.value === 'check') modeEl.value = lastMode;
+  input.placeholder = QUESTION;
   const toolsOnly = option.dataset.toolsOnly === 'true';
   if (toolsOnly && modeEl.value !== 'tools') {
+    lastMode = 'tools';
     modeEl.value = 'tools';
     restart();
   }
@@ -191,7 +260,7 @@ async function ask(question: string) {
     running = null;
     send.textContent = '보내기';
     modelEl.disabled = false;
-    const others = [...modelEl.options].filter((o) => o.value !== model && !(o.dataset.toolsOnly === 'true' && !tools));
+    const others = [...modelEl.options].filter((o) => o.value !== model && !o.dataset.check && !(o.dataset.toolsOnly === 'true' && !tools));
     for (const other of others) {
       const again = add(reply, 'button', 'copy chat-again', `${other.text}에도 물어보기`) as HTMLButtonElement;
       again.type = 'button';
@@ -215,17 +284,22 @@ $<HTMLFormElement>('chat-form').addEventListener('submit', (e) => {
   if (running) return running.abort();
   const question = input.value.trim();
   if (!question || !ready) return;
+  if (checking()) {
+    if (check(question)) input.value = '';
+    input.dispatchEvent(new Event('input'));
+    return;
+  }
   input.value = '';
   input.style.height = '';
   void ask(question);
 });
 input.addEventListener('input', () => {
   input.style.height = 'auto';
-  input.style.height = `${Math.min(input.scrollHeight + 2, 160)}px`;
+  input.style.height = `${Math.min(input.scrollHeight + 2, checking() ? 360 : 160)}px`;
 });
 input.addEventListener('keydown', (e) => {
   // 한글을 조합하는 중의 Enter 는 글자를 확정하는 것이다
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+  if (e.key === 'Enter' && !checking() && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
     if (!running) $<HTMLFormElement>('chat-form').requestSubmit();
   }
@@ -233,12 +307,20 @@ input.addEventListener('keydown', (e) => {
 $('chat-new').addEventListener('click', () => {
   running?.abort();
   history = [];
+  delete trials[1];
+  delete trials[2];
   log.replaceChildren();
 });
 modelEl.addEventListener('change', refresh);
-modeEl.addEventListener('change', restart);
+modeEl.addEventListener('change', () => {
+  lastMode = modeEl.value;
+  restart();
+});
 document.addEventListener('dock:changed', refresh);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !running && !ready) void refresh();
 });
-if (box) void refresh();
+if (box) {
+  if (new URLSearchParams(location.search).get('check') === 'ko-pii-mask') modelEl.value = 'trial-check';
+  void refresh();
+}

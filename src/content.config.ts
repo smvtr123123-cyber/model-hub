@@ -20,6 +20,7 @@ const models = defineCollection({
     // 바로장착에 쓰이는 Ollama 이름. 예) qwen3:4b-instruct, hf.co/<user>/<repo>:Q4_K_M
     ollama: z.string().optional(),
     huggingface: z.string().optional(), // 원본보기: huggingface.co/<이 값>
+    installer: z.string().optional(), // 회사 PC 시험용 설치 도우미. public/ 안의 파일 이름
     dataset: z
       .object({
         repo: z.string(), // huggingface.co/datasets/<repo>
