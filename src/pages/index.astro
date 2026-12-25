@@ -98,8 +98,8 @@ const released = models.filter((m) => m.data.status === 'released').length;
       <div class="eyebrow"><span class="dot"></span>Roadmap</div>
       <h2>한 모델씩,<br /><span class="accent">기록하며 공개합니다.</span></h2>
       <div class="steps">
-        <div><b>PHASE 01 · 완료</b><h4>첫 모델 공개</h4><p>베이스 모델 선정 → 규정 RAG → 도구 쓰는 에이전트 → QLoRA 파인튜닝. 첫 공개 모델 Ko-ToolCall-4B (답 정확도 60% → 80%).</p></div>
-        <div><b>PHASE 02</b><h4>보안·개인정보</h4><p>학습 → 평가 → 업로드 자동화 후, 개인정보 마스킹(인코더 vs sLLM 비교)과 방어용 웹 취약점 점검 모델(RAG + 스캐너 도구 호출).</p></div>
+        <div><b>PHASE 01 · 완료</b><h4>첫 모델 공개</h4><p>베이스 모델 선정 → 규정 RAG → 도구 쓰는 에이전트 → QLoRA 파인튜닝. 첫 공개 모델 Ko-ToolCall-4B (답 정확도 60% → 88%).</p></div>
+        <div><b>PHASE 02 · 진행 중</b><h4>보안·개인정보</h4><p>학습 → 평가 → 업로드 자동화를 마치고, 소스 코드의 민감정보를 가리는 Ko-PII-Mask를 시험하고 있습니다. 다음은 방어용 웹 취약점 점검 모델(RAG + 스캐너 도구 호출).</p></div>
         <div><b>PHASE 03</b><h4>검색 강화와 라우터</h4><p>규정 검색 임베딩 학습, 질문을 알맞은 모델로 보내는 초소형 라우터, 같은 데이터로 1.7B와 4B를 비교하는 크기 실험.</p></div>
       </div>
     </div>

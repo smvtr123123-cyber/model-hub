@@ -19,6 +19,7 @@ export const CATEGORIES: Record<string, { label: string; en: string }> = {
 
 export const STATUS: Record<string, { label: string; cls: string }> = {
   released: { label: '공개', cls: 'st-released' },
+  testing: { label: '시험 중', cls: 'st-training' },
   training: { label: '학습 중', cls: 'st-training' },
   planned: { label: '계획', cls: 'st-planned' },
 };
