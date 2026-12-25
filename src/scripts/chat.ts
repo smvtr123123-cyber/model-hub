@@ -10,6 +10,7 @@ import { OLLAMA, detect, norm } from './dock';
 import { qwenPrompt, splitCalls, type Call, type Message } from './qwen-prompt';
 import { travelExpense } from './travel';
 import { FORM, conclude, judge, parse, type Trial } from './trial-check';
+import { requestForm } from './request-form';
 
 const MAX_STEPS = 5;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -102,6 +103,7 @@ function check(text: string): boolean {
     const copy = add(reply, 'button', 'copy chat-again', '판정 결과 복사') as HTMLButtonElement;
     copy.type = 'button';
     copy.dataset.copy = report.join('\n');
+    for (const trial of found) if (Object.keys(trial.missed).length) reply.append(requestForm(trial));
     ok = true;
   } catch (e) {
     me.textContent = '입력한 내용을 판정하지 못했습니다'; // 소스가 섞였을 수 있어 원문을 화면에 남기지 않는다

@@ -243,3 +243,15 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 .trial h3 { font-size: 17px; margin: 0 0 8px; }
 .trial p { margin: 0 0 12px; }
 .trial-dim { color: var(--muted); font-size: 14px; }
+.request { margin: 16px 0 8px; border: 1px solid var(--line); padding: 14px 16px; }
+.request summary { cursor: pointer; font-weight: 600; }
+.request summary + p { margin-top: 12px; }
+.request-row { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.request .copy { padding: 6px 12px; }
+.request textarea { display: block; width: 100%; box-sizing: border-box; margin-bottom: 10px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); padding: 10px 12px; font: 13px/1.6 monospace; resize: vertical; }
+.request ul { list-style: none; padding: 0; margin: 12px 0; }
+.request li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.request code { white-space: pre-wrap; margin: 0 8px; }
+.request-agree { display: block; margin: 0 0 12px; font-size: 14px; }
+.request .btn:disabled { opacity: .4; cursor: not-allowed; }
+.request select { background: var(--bg-2); color: var(--text); border: 1px solid var(--line); padding: 7px 10px; font: inherit; max-width: 100%; }
